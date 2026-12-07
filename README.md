@@ -10,13 +10,11 @@ AnaglyphBatch creates anaglyph images from side-by-side stereo images using a se
 
 For normal use, download the ready-to-use Windows package from [GitHub Releases](https://github.com/muelli1975/AnaglyphBatch/releases).
 
-The release ZIP is fully portable and contains both language versions plus all required runtime tools, including the precompiled CIELab Anaglyph Tool with its OpenCV DLLs, FFmpeg, libjpeg-turbo (`cjpeg`) and ExifTool. No compilation or additional installation is required.
+The release ZIP is fully portable and contains both language versions plus all required runtime tools, including the precompiled CIELab Anaglyph Tool, FFmpeg, libjpeg-turbo (`cjpeg`) and ExifTool. No compilation or additional installation is required.
 
 ## Requirements
 
 - Windows
-
-The normal GitHub source repository contains the batch scripts, documentation and license notices, but not the large third-party binaries. See [TOOLS.md](TOOLS.md) for the expected tool layout.
 
 ## Usage
 
