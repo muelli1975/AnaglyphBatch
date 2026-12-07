@@ -1,0 +1,98 @@
+name: Remove obsolete documentation from AnaglyphBatch 1.0
+on:
+  push:
+    branches: ['codex/remove-obsolete-tool-doc']
+    paths: ['.github/workflows/remove-obsolete-tool-doc.yml']
+permissions:
+  contents: write
+concurrency: anaglyphbatch-1.0-release-assets
+jobs:
+  replace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE: AnaglyphBatch_1.0.zip
+      RELEASE_ID: '383550514'
+      ORIGINAL_ZIP_SHA: ed1daa4f04bac4071971b67fb9d4b7b5fea4926d12d63c7536bf3177f7ad3012
+      ORIGINAL_SUM_SHA: edb355e6b11e4caa9d220dec378c80559d0fe187ca5c825ec92f84ec644f68b8
+    steps:
+      - name: Download and verify the current 1.0 assets
+        run: |
+          set -euo pipefail
+          gh release download 1.0 --repo "$GITHUB_REPOSITORY" --pattern "$PACKAGE" --pattern SHA256SUMS.txt --dir original
+          (cd original && printf '%s  %s\n' "$ORIGINAL_ZIP_SHA" "$PACKAGE" "$ORIGINAL_SUM_SHA" SHA256SUMS.txt | sha256sum --check)
+      - name: Keep the original ZIP and checksums for rollback
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: anaglyphbatch-1.0-before-doc-cleanup
+          path: original/*
+          retention-days: 30
+          if-no-files-found: error
+      - name: Drop the obsolete document and check every other member
+        run: |
+          set -euo pipefail
+          mkdir candidate
+          python3 - <<'PY'
+          import hashlib
+          import os
+          import re
+          from pathlib import Path, PurePosixPath
+          from zipfile import ZipFile
+
+          filename = os.environ["PACKAGE"]
+          source, target = Path("original") / filename, Path("candidate") / filename
+          removed = []
+          revised = {}
+          with ZipFile(source) as before, ZipFile(target, "w") as after:
+              after.comment = before.comment
+              for info in before.infolist():
+                  member = PurePosixPath(info.filename)
+                  if len(member.parts) == 2 and member.name.casefold() == "tools.md":
+                      removed.append(info.filename)
+                      continue
+                  content = before.read(info)
+                  if len(member.parts) == 2 and member.name.casefold() in {"readme.md", "readme_de.md", "readme_en.md"}:
+                      text = content.decode("utf-8")
+                      text = re.sub(r"(?m)^[^\r\n]*\[(?:TOOLS|Tools)\.md\]\((?:TOOLS|Tools)\.md\)[^\r\n]*\r?\n(?:\r?\n)?", "", text)
+                      text = text.replace(" with its OpenCV DLLs", "").replace(" mit den benötigten OpenCV-DLLs", "")
+                      updated = text.encode("utf-8")
+                      if content != updated:
+                          revised[info.filename] = updated
+                          content = updated
+                  from copy import copy
+                  after.writestr(copy(info), content)
+          assert len(removed) == 1, removed
+          with ZipFile(source) as before, ZipFile(target) as after:
+              assert after.testzip() is None
+              assert [name for name in before.namelist() if name not in removed] == after.namelist()
+              for name in after.namelist():
+                  if name in revised:
+                      assert after.read(name) == revised[name]
+                  else:
+                      old, new = before.getinfo(name), after.getinfo(name)
+                      assert (old.CRC, old.file_size, old.external_attr, old.date_time) == (
+                          new.CRC, new.file_size, new.external_attr, new.date_time), name
+                      assert before.read(name) == after.read(name), name
+          digest = hashlib.sha256(target.read_bytes()).hexdigest()
+          (target.parent / "SHA256SUMS.txt").write_text(f"{digest}  {filename}\n", encoding="ascii")
+          print("Removed", removed, "and updated references in", sorted(revised))
+          PY
+      - name: Replace and verify both existing release assets
+        run: |
+          set -euo pipefail
+          assets="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
+          test "$(gh api "$assets" --jq '.[] | select(.id == 844740963) | .digest')" = "sha256:$ORIGINAL_ZIP_SHA"
+          test "$(gh api "$assets" --jq '.[] | select(.id == 844740975) | .digest')" = "sha256:$ORIGINAL_SUM_SHA"
+          rollback() {
+            gh release upload 1.0 "original/$PACKAGE" original/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          }
+          trap 'echo "Release verification failed. Restoring original assets."; rollback' ERR
+          gh release upload 1.0 "candidate/$PACKAGE" candidate/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download 1.0 --repo "$GITHUB_REPOSITORY" --pattern "$PACKAGE" --pattern SHA256SUMS.txt --dir published
+          cmp candidate/SHA256SUMS.txt published/SHA256SUMS.txt
+          (cd published && sha256sum --check SHA256SUMS.txt)
+          candidate_sum="$(sha256sum "candidate/$PACKAGE" | cut -d ' ' -f1)"
+          test "$(gh api "$assets" --jq '.[] | select(.name == "AnaglyphBatch_1.0.zip") | .digest')" = "sha256:$candidate_sum"
+          trap - ERR
+          echo "Verified AnaglyphBatch 1.0 ZIP SHA-256 $candidate_sum"
