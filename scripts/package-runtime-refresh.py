@@ -14,8 +14,12 @@ from PIL import Image, ImageChops, ImageStat, JpegImagePlugin
 
 def batch_results(package, script, source, size, methods, expected_count):
     command = f'{os.environ["COMSPEC"]} /d /s /c ""{package / script}" "{source}""'
-    run = subprocess.run(command, input=f"{size}\r\n{methods}\r\n\r\n".encode("ascii"),
-                         capture_output=True, cwd=package, timeout=180, check=True)
+    answers = source.parent / "batch-answers.txt"
+    answers.write_bytes(f"{size}\r\n{methods}\r\n\r\n".encode("ascii"))
+    # SET /P can consume the following answer when stdin is a pipe.
+    with answers.open("rb") as stream:
+        run = subprocess.run(command, stdin=stream, capture_output=True, cwd=package,
+                             timeout=180, check=True)
     outputs = {path.name: path for path in (package / "output").rglob("*.jpg")}
     if len(outputs) != expected_count:
         raise RuntimeError(f"Expected {expected_count} outputs, got {len(outputs)}:\n"
