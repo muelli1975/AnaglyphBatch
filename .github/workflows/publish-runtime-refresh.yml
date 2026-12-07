@@ -1,0 +1,55 @@
+name: Publish checked AnaglyphBatch 1.0 component refresh
+on:
+  push:
+    branches: ['codex/publish-runtime-refresh']
+    paths: ['.github/workflows/publish-runtime-refresh.yml']
+permissions:
+  actions: read
+  contents: write
+concurrency: anaglyphbatch-1.0-release-assets
+jobs:
+  replace:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    env:
+      GH_TOKEN: ${{ github.token }}
+      PACKAGE: AnaglyphBatch_1.0.zip
+      RELEASE_ID: '383550514'
+      ORIGINAL_ZIP_SHA: 2f192dbf7f36c152cf7b35566aefc84058844e28b6a548fd3752f8488a708286
+      ORIGINAL_SUM_SHA: b1ba3d9d1a9cbd3dbde9e847064e18410879f6ae76a292ac60c4496590ebe402
+    steps:
+      - name: Verify the tested artifact and the current public files
+        run: |
+          set -euo pipefail
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16042754573/zip" > checked.zip
+          echo '591e6964c7fed7731ee04fe0619aefceef4c2261347d1fade85add48a5e25cf0  checked.zip' | sha256sum --check
+          unzip -q checked.zip -d candidate
+          (cd candidate && sha256sum --check SHA256SUMS.txt)
+          test -s "candidate/$PACKAGE"
+          gh release download 1.0 --repo "$GITHUB_REPOSITORY" --pattern "$PACKAGE" --pattern SHA256SUMS.txt --dir original
+          (cd original && printf '%s  %s\n' "$ORIGINAL_ZIP_SHA" "$PACKAGE" "$ORIGINAL_SUM_SHA" SHA256SUMS.txt | sha256sum --check)
+      - name: Keep the original ZIP and checksums for rollback
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: anaglyphbatch-original-1.0-assets
+          path: original/*
+          retention-days: 30
+          if-no-files-found: error
+      - name: Replace and verify both assets on the existing release
+        run: |
+          set -euo pipefail
+          assets="repos/$GITHUB_REPOSITORY/releases/$RELEASE_ID/assets"
+          test "$(gh api "$assets" --jq '.[] | select(.id == 625145222) | .digest')" = "sha256:$ORIGINAL_ZIP_SHA"
+          test "$(gh api "$assets" --jq '.[] | select(.id == 625145379) | .digest')" = "sha256:$ORIGINAL_SUM_SHA"
+          rollback() {
+            gh release upload 1.0 "original/$PACKAGE" original/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          }
+          trap 'echo "Release verification failed. Restoring original assets."; rollback' ERR
+          gh release upload 1.0 "candidate/$PACKAGE" candidate/SHA256SUMS.txt --repo "$GITHUB_REPOSITORY" --clobber
+          gh release download 1.0 --repo "$GITHUB_REPOSITORY" --pattern "$PACKAGE" --pattern SHA256SUMS.txt --dir published
+          cmp candidate/SHA256SUMS.txt published/SHA256SUMS.txt
+          (cd published && sha256sum --check SHA256SUMS.txt)
+          candidate_sum="$(sha256sum "candidate/$PACKAGE" | cut -d ' ' -f1)"
+          test "$(gh api "$assets" --jq '.[] | select(.name == "AnaglyphBatch_1.0.zip") | .digest')" = "sha256:$candidate_sum"
+          trap - ERR
+          echo "AnaglyphBatch 1.0 published with ZIP SHA-256 $candidate_sum"
