@@ -15,6 +15,7 @@ jobs:
       JPEG_URL: 'https://github.com/libjpeg-turbo/libjpeg-turbo/releases/download/3.2.1/libjpeg-turbo-3.2.1-gcc-x64.exe'
       FFMPEG_SHA: '835b9a733445ba7a56a37a26cf7bde84e2f3ce7da2a8ec984276bb2abb1b922c'
       FFMPEG_URL: 'https://github.com/GyanD/codexffmpeg/releases/download/9.1/ffmpeg-9.1-essentials_build.7z'
+      EXIFTOOL_SHA: 'b9c8cefa6884698f645bca9f676596c9f06840b25261f43f32dd2b823856788c'
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -39,7 +40,9 @@ jobs:
           curl.exe --fail --location --retry 2 'https://downloads.sourceforge.net/project/exiftool/checksums-13.66.txt' -o baseline/exiftool-checksums.txt
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           Get-Content -LiteralPath 'baseline/exiftool-checksums.txt'
-          python -c "import hashlib, os; from pathlib import Path; files={'AnaglyphBatch_1.0.zip':'BATCH_SHA','jpeg.exe':'JPEG_SHA','ffmpeg.7z':'FFMPEG_SHA'}; assert all(hashlib.file_digest((Path('baseline')/file).open('rb'),'sha256').hexdigest() == os.environ[name] for file, name in files.items())"
+          curl.exe --fail --location --retry 2 'https://downloads.sourceforge.net/project/exiftool/exiftool-13.66_64.zip' -o baseline/exiftool.zip
+          if ($LASTEXITCODE) { exit $LASTEXITCODE }
+          python -c "import hashlib, os; from pathlib import Path; files={'AnaglyphBatch_1.0.zip':'BATCH_SHA','jpeg.exe':'JPEG_SHA','ffmpeg.7z':'FFMPEG_SHA','exiftool.zip':'EXIFTOOL_SHA'}; assert all(hashlib.file_digest((Path('baseline')/file).open('rb'),'sha256').hexdigest() == os.environ[name] for file, name in files.items())"
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           7z x '-obaseline/jpeg' baseline/jpeg.exe
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
@@ -58,3 +61,12 @@ jobs:
           python scripts/smoke_cielab.py
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
           python -m pytest -q tests/test_cielab_native.py
+      - name: Assemble and test the refreshed portable package
+        run: python scripts/package-runtime-refresh.py
+      - name: Upload the checked package and report
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: AnaglyphBatch-verified-package
+          path: candidate
+          if-no-files-found: error
+          retention-days: 3
