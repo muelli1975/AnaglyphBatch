@@ -16,3 +16,7 @@ repositories: StereoFine, SplatTricia, AnaChroma, Freeda, and AnaglyphBatch.
 Treat Christoph's explicit decisions as requirements for implementation, test builds and releases. Preserve their intent when choosing tools or languages. Before editing, check the relevant agreements. Before building, check the actual diff, entry point and build command against them. If a concrete technical obstacle requires a departure, explain the conflict and obtain Christoph's agreement before implementing it.
 
 Keep `AnaglyphBatch_DE.bat` and `AnaglyphBatch_EN.bat` as the Windows entry points, including their drag-and-drop behavior. Introducing an additional application starter, wrapper or bootstrap process requires Christoph's prior agreement in any language.
+
+## Release notes
+
+Compare each release with the previous public version, including maintenance updates. Describe what users can now do and which visible problems were fixed. For a first release, explain what the program does. Follow this repository’s language conventions. Put implementation parameters and individual preset settings in the technical documentation unless Christoph explicitly asks to include them. Preserve essential installation instructions and verified download references.
