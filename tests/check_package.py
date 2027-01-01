@@ -1,4 +1,5 @@
 """Run both BAT entry points on known samples in clean, disposable directories."""
+from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
@@ -8,6 +9,15 @@ import zipfile
 import numpy as np
 from PIL import Image, JpegImagePlugin
 import tifffile
+
+
+def check_standard(root):
+    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.11.md'
+    data = path.read_bytes().replace(b'\r\n', b'\n')
+    assert sha256(data).hexdigest() == '1c52e4458b2233248417bc5f0deb50eb2ec61fba889b06a8e04e1b3319d62def'
+    assert list(path.parent.glob('Gestaltungs-und-Bedienstandard_*.md')) == [path]
+    assert not (root / 'DESIGN_STANDARD_STEREOTOOLS.txt').exists()
+    assert path.relative_to(root).as_posix() in (root / 'AGENTS.md').read_text(encoding='utf-8')
 
 
 def run(folder, language, image, selections):
@@ -93,6 +103,7 @@ def test(old, root, inputs):
 
 
 if __name__ == '__main__':
+    check_standard(Path(__file__).resolve().parents[1])
     from sys import path
     path.insert(0, 'scripts')
     from package_windows import build
@@ -103,6 +114,11 @@ if __name__ == '__main__':
         with zipfile.ZipFile(archive) as source:
             source.extractall(temp / 'test folder')
         root = temp / 'test folder/AnaglyphBatch'
+        for name in ('AnaglyphBatch_DE.bat', 'AnaglyphBatch_EN.bat', 'LICENSE.txt',
+                     'docs/portable/README_DE.md', 'docs/portable/README_EN.md'):
+            assert (root / Path(name).name).read_bytes() == Path(name).read_bytes(), name
+        assert not (root / 'output').exists()
+        print('Standard 0.11, both launchers, license and portable guides verified.')
         inputs = temp / 'input'
         inputs.mkdir()
         test(old, root, inputs)
