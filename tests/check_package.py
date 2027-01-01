@@ -12,8 +12,12 @@ import tifffile
 
 def run(folder, language, image, selections):
     args = ['cmd.exe', '/d', '/c', f'AnaglyphBatch_{language}.bat', str(image)]
-    log = subprocess.run(args, cwd=folder, input=(selections+'\n\n').encode(),
-                         stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=360)
+    # SET /P consumes CRLF-delimited console lines, a pipe can read ahead.
+    with tempfile.TemporaryFile() as answers:
+        answers.write((selections+'\n\n').replace('\n', '\r\n').encode('ascii'))
+        answers.seek(0)
+        log = subprocess.run(args, cwd=folder, stdin=answers, stdout=subprocess.PIPE,
+                             stderr=subprocess.STDOUT, timeout=360)
     print(language, selections.splitlines(), log.returncode, flush=True)
     if log.returncode:
         raise RuntimeError(log.stdout[-900:].decode('cp850', 'replace'))
