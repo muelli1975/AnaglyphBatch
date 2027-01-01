@@ -39,4 +39,5 @@ def build(archive, target, reference=None):
         shutil.copy2(ROOT / f'AnaglyphBatch_{lang}.bat', app)
         shutil.copy2(ROOT / f'docs/portable/README_{lang}.md', app)
     shutil.copy2(ROOT / 'LICENSE.txt', app)
+    shutil.copy2(ROOT / 'assets/AnaglyphBatch.ico', app)
     return Path(shutil.make_archive(str(target / 'AnaglyphBatch_1.1'), 'zip', target, app.name))

@@ -25,6 +25,8 @@ Mehrfachauswahl ist möglich:
 
 Für die englische Oberfläche `AnaglyphBatch_EN.bat` verwenden.
 
+Für eine Windows-Verknüpfung zu einer der beiden BAT-Dateien lässt sich unter „Eigenschaften“ über „Anderes Symbol …“ die beiliegende Datei `AnaglyphBatch.ico` auswählen.
+
 ## Eingabe
 
 Bei Full-SBS-Fotos mit ungerader Breite entfällt nur die mittlere Pixelspalte. Beide Halbbilder bleiben gleich breit, die Außenkanten bleiben erhalten.

@@ -182,6 +182,15 @@ if __name__ == '__main__':
         for name in ('AnaglyphBatch_DE.bat', 'AnaglyphBatch_EN.bat', 'LICENSE.txt',
                      'docs/portable/README_DE.md', 'docs/portable/README_EN.md'):
             assert (root / Path(name).name).read_bytes() == Path(name).read_bytes(), name
+        icon = root / 'AnaglyphBatch.ico'
+        assert icon.read_bytes() == Path('assets/AnaglyphBatch.ico').read_bytes()
+        with Image.open(icon) as resource:
+            assert resource.format == 'ICO'
+            for size in (16, 24, 32, 40, 48, 64, 256):
+                assert (size, size) in resource.ico.sizes()
+                resource.ico.getimage((size, size)).load()
+        assert not (root / '.gitignore').exists()
+        print('Standalone shortcut icon verified at all seven sizes.')
         assert not (root / 'output').exists()
         print('Standard 0.11, both launchers, license and portable guides verified.')
         inputs = temp / 'input'

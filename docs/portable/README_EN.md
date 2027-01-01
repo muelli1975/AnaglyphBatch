@@ -25,6 +25,8 @@ Multiple selection is possible:
 
 Use `AnaglyphBatch_DE.bat` for the German interface.
 
+To use the included `AnaglyphBatch.ico` for a Windows shortcut to either BAT file, open the shortcut’s properties and choose “Change Icon…”.
+
 ## Input
 
 For Full-SBS photos with an odd width, only the center column is omitted. Both views keep their outer edges and have equal widths.
