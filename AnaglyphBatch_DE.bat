@@ -533,7 +533,7 @@ if "%MATRIXMODE%"=="cielab" (
     )
 
     call :draw_progress %INDEX% %COUNT% 1 %FILESTEPS% "%NAME%" "CIELab: links - %NAME%"
-    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "!SPLITFILTER_L!" "%LEFTPNG%" >nul 2>&1
+    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "!SPLITFILTER_L!" -pix_fmt rgb24 "%LEFTPNG%" >nul 2>&1
     if errorlevel 1 (
         del "%LEFTPNG%" >nul 2>&1
         del "%RIGHTPNG%" >nul 2>&1
@@ -544,7 +544,7 @@ if "%MATRIXMODE%"=="cielab" (
     )
 
     call :draw_progress %INDEX% %COUNT% 2 %FILESTEPS% "%NAME%" "CIELab: rechts - %NAME%"
-    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "!SPLITFILTER_R!" "%RIGHTPNG%" >nul 2>&1
+    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "!SPLITFILTER_R!" -pix_fmt rgb24 "%RIGHTPNG%" >nul 2>&1
     if errorlevel 1 (
         del "%LEFTPNG%" >nul 2>&1
         del "%RIGHTPNG%" >nul 2>&1
@@ -555,7 +555,7 @@ if "%MATRIXMODE%"=="cielab" (
     )
 
     call :draw_progress %INDEX% %COUNT% 3 %FILESTEPS% "%NAME%" "CIELab: berechne - %NAME%"
-    "%CIELAB%" "%LEFTPNG%" "%RIGHTPNG%" -o "%OUTPNG%" >nul 2>&1
+    "%CIELAB%" "%LEFTPNG%" "%RIGHTPNG%" -o "%OUTPNG%" >nul
     if errorlevel 1 (
         del "%LEFTPNG%" >nul 2>&1
         del "%RIGHTPNG%" >nul 2>&1

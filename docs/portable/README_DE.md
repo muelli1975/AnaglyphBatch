@@ -41,7 +41,7 @@ Die Ergebnisse werden im Ordner `output` gespeichert. Ordnerstrukturen werden be
 3. PNG mit 16 Bit je Farbkanal
 4. TIFF mit 16 Bit je Farbkanal
 
-Verfahren 16 (CIELab) unterstützt nur JPEG. Enthält die Auswahl dieses Verfahren, fragt das Programm bei PNG oder TIFF vor dem ersten Bild erneut nach dem Format. Die gesamte Auswahl bleibt erhalten.
+Verfahren 16 (CIELab) verarbeitet die Halbbilder mit 8 Bit je Farbkanal und unterstützt nur JPEG. Enthält die Auswahl dieses Verfahren, fragt das Programm bei PNG oder TIFF vor dem ersten Bild erneut nach dem Format. Die gesamte Auswahl bleibt erhalten.
 
 ## Verfahren
 

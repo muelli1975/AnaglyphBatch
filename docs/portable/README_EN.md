@@ -41,7 +41,7 @@ Results are written to the `output` folder. Folder structures are preserved, and
 3. PNG with 16 bits per channel
 4. TIFF with 16 bits per channel
 
-Method 16 (CIELab) supports JPEG only. If the selection includes this method and you choose PNG or TIFF, the program asks for the format again before processing any image. All selected methods are retained.
+Method 16 (CIELab) processes each view at 8 bits per channel and supports JPEG only. If the selection includes this method and you choose PNG or TIFF, the program asks for the format again before processing any image. All selected methods are retained.
 
 ## Methods
 
