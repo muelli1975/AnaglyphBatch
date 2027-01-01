@@ -45,6 +45,61 @@ def decoded(ffmpeg, path):
                          '-frames:v', '1', '-pix_fmt', 'rgb48le', '-f', 'rawvideo', '-']), '<u2')
 
 
+def check_precision(root, inputs):
+    from PIL import ImageCms
+
+    tools = root / 'tools'
+    ffmpeg = tools / 'ffmpeg.exe'
+    v = np.arange(65536, dtype=np.uint16).reshape(256, 256)
+    left = np.stack((v, np.roll(v, 371), 65535 - v), axis=-1)
+    right = np.roll(left, 173, axis=1)
+    profile = ImageCms.ImageCmsProfile(ImageCms.createProfile('sRGB')).tobytes()
+    rgb = np.concatenate((left, right), axis=1)
+    photo = inputs / 'full.tif'
+    tifffile.imwrite(photo, rgb, photometric='rgb', iccprofile=profile)
+    original = photo.read_bytes()
+    color = np.dstack((left[:, :, 0], right[:, :, 1:]))
+    weights = np.array([0.299, 0.587, 0.114])
+    lum_l, lum_r = left @ weights, right @ weights
+    reference = {
+        'color': color,
+        'halfcolor': np.dstack((lum_l, right[:, :, 1:])),
+        'grey': np.dstack((lum_l, lum_r, lum_r)),
+        'vdp': np.dstack((left @ [0.5, 0.5, 0], right @ [0.4, 0.6, 0], right @ [0.2, 0, 0.8])),
+    }
+    for lang, choice, ext in (('DE', '3', 'png'), ('EN', '4', 'tif')):
+        run(root, lang, photo, '1\n10-12,14\n' + choice)
+        files = outputs(root, ext, 4)
+        assert {p.stem[5:] for p in files} == reference.keys()
+        for p in files:
+            method = p.stem[5:]
+            pixels = decoded(ffmpeg, p).reshape(color.shape)
+            if method == 'color':
+                np.testing.assert_array_equal(pixels, color)
+                for channel in range(3):
+                    assert np.unique(pixels[:, :, channel]).size == 65536
+                icc = subprocess.check_output([tools / 'exiftool.exe', '-b', '-ICC_Profile', p])
+                print('ICC roundtrip', ext, len(icc), icc == profile, flush=True)
+            else:
+                # The mixer rounds each coefficient contribution separately.
+                np.testing.assert_allclose(pixels, reference[method], atol=1.51, rtol=0)
+            p.unlink()
+        assert photo.read_bytes() == original
+    print('All 65536 levels per channel and four reference matrices verified in PNG and TIFF.', flush=True)
+    for width in (513, 515):
+        view = (width - 1) // 2
+        odd = np.zeros((8, width, 3), dtype=np.uint16)
+        odd[:, :view, 0] = 10000
+        odd[:, view + 1:, 1:] = 40000
+        src = inputs / f'odd{width}.tif'
+        tifffile.imwrite(src, odd, photometric='rgb')
+        run(root, 'EN', src, '1\n10\n3')
+        result, = outputs(root, 'png', 1)
+        data = decoded(ffmpeg, result).reshape(8, -1, 3)
+        print('Odd SBS', width, 'output', data.shape, 'first column', data[0, 0], flush=True)
+        result.unlink()
+
+
 def test(old, root, inputs):
     tools = root / 'tools'
     ffmpeg = tools / 'ffmpeg.exe'
@@ -122,3 +177,4 @@ if __name__ == '__main__':
         inputs = temp / 'input'
         inputs.mkdir()
         test(old, root, inputs)
+        check_precision(root, inputs)
