@@ -1,10 +1,12 @@
-# AnaglyphBatch 1.0
+# AnaglyphBatch 1.1
 
-[Downloads and SHA-256](https://github.com/muelli1975/AnaglyphBatch/releases/tag/1.0) · [Deutsch](README_DE.md)
+[1.0 · Downloads and SHA-256](https://github.com/muelli1975/AnaglyphBatch/releases/tag/1.0) · [Deutsch](README_DE.md)
 
 AnaglyphBatch creates anaglyph images from side-by-side stereo images using a selection of different methods for direct comparison. Multiple methods can be selected at once, and batch processing of files and folders is supported.
 
 [![AnaglyphBatch 1.0](docs/screenshots/AnaglyphBatch.png)](docs/screenshots/AnaglyphBatch.png)
+
+[User guide](docs/portable/README_EN.md)
 
 ## Download
 
@@ -21,6 +23,7 @@ The release ZIP is fully portable and contains both language versions plus all r
 1. Drag images or folders onto `AnaglyphBatch_EN.bat`.
 2. Select the output size.
 3. Select one or more anaglyph methods.
+4. Select an output format or press Enter for JPEG 90.
 
 Multiple selection is possible:
 
@@ -39,10 +42,12 @@ Use `AnaglyphBatch_DE.bat` for the German interface.
 
 Results are written to the `output` folder. Folder structures are preserved, and filenames include the selected method.
 
-The anaglyphs are treated as final output and are therefore stored as efficiently compressed high-quality JPEG files:
+1. JPEG 90 (4:4:4) – default
+2. JPEG 95 (4:4:4)
+3. PNG with 16 bits per channel
+4. TIFF with 16 bits per channel
 
-- JPEG quality 90
-- no chroma subsampling (4:4:4)
+Method 16 (CIELab) supports JPEG only. If the selection includes this method and you choose PNG or TIFF, the program asks for the format again before processing any image. All selected methods are retained.
 
 ## Methods
 

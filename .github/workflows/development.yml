@@ -1,0 +1,22 @@
+name: AnaglyphBatch 1.1 portable package checks
+on:
+  push:
+    branches: [development/1.1]
+permissions:
+  contents: read
+jobs:
+  verify:
+    if: github.event.repository.private == false
+    runs-on: windows-2022
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install numpy pillow tifffile
+      - name: Fetch pinned runtime for isolated comparison
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release download 1.0 --pattern AnaglyphBatch_1.0.zip --output runtime.zip
+      - run: python tests/check_package.py

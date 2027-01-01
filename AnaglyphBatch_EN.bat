@@ -14,6 +14,7 @@ set "CIELAB=%CIELABDIR%\cielab.exe"
 set "OUTDIR=%BASEDIR%output"
 set "TMPDIR=%OUTDIR%\tmp"
 set "QUALITY=90"
+set "FAILED_JOBS=0"
 
 if not exist "%OUTDIR%" mkdir "%OUTDIR%"
 if not exist "%TMPDIR%" mkdir "%TMPDIR%"
@@ -82,6 +83,40 @@ if errorlevel 1 (
     exit /b
 )
 
+:select_output
+echo.
+echo Output format
+echo 1 = JPEG 90 ^(4:4:4^) [Enter]
+echo 2 = JPEG 95 ^(4:4:4^)
+echo 3 = PNG 16 Bit
+echo 4 = TIFF 16 Bit
+set "FORMATCHOICE="
+set /p FORMATCHOICE=Enter 1-4:
+if not defined FORMATCHOICE set "FORMATCHOICE=1"
+set "OUTEXT=jpg"
+set "PIXELFORMAT=rgb24"
+set "ENCODER="
+if "!FORMATCHOICE!"=="1" goto output_selected
+if "!FORMATCHOICE!"=="2" (
+    set "QUALITY=95"
+    goto output_selected
+)
+if not "!FORMATCHOICE!"=="3" if not "!FORMATCHOICE!"=="4" goto select_output
+if defined SEL_16 (
+    echo Method 16 - CIELab requires JPEG. Please choose the output again.
+    goto select_output
+)
+if "!FORMATCHOICE!"=="3" (
+    set "OUTEXT=png"
+    set "PIXELFORMAT=rgb48be"
+    set "ENCODER=-c:v png"
+) else (
+    set "OUTEXT=tif"
+    set "PIXELFORMAT=rgb48le"
+    set "ENCODER=-c:v tiff -compression_algo deflate"
+)
+:output_selected
+
 REM =========================
 REM COUNT INPUT FILES
 REM =========================
@@ -119,7 +154,12 @@ for %%F in (%*) do (
     )
 )
 
-rmdir /s /q "%TMPDIR%"
+rmdir "%TMPDIR%" 2>nul
+if not "!FAILED_JOBS!"=="0" (
+    echo Failed outputs: !FAILED_JOBS!
+    pause
+    exit /b 1
+)
 
 title Done
 echo.
@@ -428,6 +468,7 @@ for %%M in (%METHODLIST%) do (
     call :set_matrix_definition %%M
     set /a INDEX+=1
     call :process_file "%THISFILE%" "%THISSUBDIR%"
+    if errorlevel 1 set /a FAILED_JOBS+=1
 )
 exit /b
 
@@ -446,34 +487,34 @@ call :set_steps_for_mode
 if defined SUBDIR (
     if not exist "%OUTDIR%\%SUBDIR%" mkdir "%OUTDIR%\%SUBDIR%"
     set "TMPFILE=%TMPDIR%\%JOBTAG%_%NAME%.ppm"
-    set "OUTTMP=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.__tmp__.jpg"
-    set "OUTFILE=%OUTDIR%\%SUBDIR%\%NAME%_%MATRIXNAME%.jpg"
+    set "OUTTMP=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.__tmp__.%OUTEXT%"
+    set "OUTFILE=%OUTDIR%\%SUBDIR%\%NAME%_%MATRIXNAME%.%OUTEXT%"
     set "LEFTPNG=%TMPDIR%\%JOBTAG%_%NAME%_left.png"
     set "RIGHTPNG=%TMPDIR%\%JOBTAG%_%NAME%_right.png"
     set "OUTPNG=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.png"
 ) else (
     set "TMPFILE=%TMPDIR%\%JOBTAG%_%NAME%.ppm"
-    set "OUTTMP=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.__tmp__.jpg"
-    set "OUTFILE=%OUTDIR%\%NAME%_%MATRIXNAME%.jpg"
+    set "OUTTMP=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.__tmp__.%OUTEXT%"
+    set "OUTFILE=%OUTDIR%\%NAME%_%MATRIXNAME%.%OUTEXT%"
     set "LEFTPNG=%TMPDIR%\%JOBTAG%_%NAME%_left.png"
     set "RIGHTPNG=%TMPDIR%\%JOBTAG%_%NAME%_right.png"
     set "OUTPNG=%TMPDIR%\%JOBTAG%_%NAME%_%MATRIXNAME%.png"
 )
 
 if "%MATRIXMODE%"=="linear" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition,zscale=transferin=linear:transfer=iec61966-2-1%POSTFIX%%SCALEPART%,format=rgb24"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition,zscale=transferin=linear:transfer=iec61966-2-1%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="rendepth" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=rgb24"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="srgb" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=rgb24"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="iaian7" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=0.4:0.3:0.3:0:0:0:0:0:0:0:0:0,lutrgb=r='gammaval(0.87)':g='gammaval(0.87)':b='gammaval(0.87)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=0:0:0:0:0.1:0.9:0:0:0.1:0:0.9:0,lutrgb=r='gammaval(1.176)':g='gammaval(1.176)':b='gammaval(1.176)'[right]; [left][right]blend=all_mode=addition,colorchannelmixer=1.16:-0.08:-0.08:0:-0.02:1.04:-0.02:0:-0.02:-0.02:1.04:0%SCALEPART%,format=rgb24"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=0.4:0.3:0.3:0:0:0:0:0:0:0:0:0,lutrgb=r='gammaval(0.87)':g='gammaval(0.87)':b='gammaval(0.87)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=0:0:0:0:0.1:0.9:0:0:0.1:0:0.9:0,lutrgb=r='gammaval(1.176)':g='gammaval(1.176)':b='gammaval(1.176)'[right]; [left][right]blend=all_mode=addition,colorchannelmixer=1.16:-0.08:-0.08:0:-0.02:1.04:-0.02:0:-0.02:-0.02:1.04:0%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="cielab" (
@@ -499,7 +540,7 @@ if "%MATRIXMODE%"=="cielab" (
         del "%OUTPNG%" >nul 2>&1
         del "%OUTTMP%" >nul 2>&1
         del "%TMPFILE%" >nul 2>&1
-        exit /b
+        exit /b 1
     )
 
     call :draw_progress %INDEX% %COUNT% 2 %FILESTEPS% "%NAME%" "CIELab: right - %NAME%"
@@ -510,7 +551,7 @@ if "%MATRIXMODE%"=="cielab" (
         del "%OUTPNG%" >nul 2>&1
         del "%OUTTMP%" >nul 2>&1
         del "%TMPFILE%" >nul 2>&1
-        exit /b
+        exit /b 1
     )
 
     call :draw_progress %INDEX% %COUNT% 3 %FILESTEPS% "%NAME%" "CIELab: processing - %NAME%"
@@ -521,7 +562,7 @@ if "%MATRIXMODE%"=="cielab" (
         del "%OUTPNG%" >nul 2>&1
         del "%OUTTMP%" >nul 2>&1
         del "%TMPFILE%" >nul 2>&1
-        exit /b
+        exit /b 1
     )
 
     call :draw_progress %INDEX% %COUNT% 4 %FILESTEPS% "%NAME%" "CIELab: JPEG - %NAME%"
@@ -532,7 +573,7 @@ if "%MATRIXMODE%"=="cielab" (
         del "%OUTPNG%" >nul 2>&1
         del "%OUTTMP%" >nul 2>&1
         del "%TMPFILE%" >nul 2>&1
-        exit /b
+        exit /b 1
     )
 
     call :draw_progress %INDEX% %COUNT% 5 %FILESTEPS% "%NAME%" "CIELab: saving (EXIF) - %NAME%"
@@ -541,25 +582,31 @@ if "%MATRIXMODE%"=="cielab" (
     )
 
     move /Y "%OUTTMP%" "%OUTFILE%" >nul
+    if errorlevel 1 exit /b 1
     del "%LEFTPNG%" >nul 2>&1
     del "%RIGHTPNG%" >nul 2>&1
     del "%OUTPNG%" >nul 2>&1
     del "%TMPFILE%" >nul 2>&1
 
-    exit /b
+    exit /b 0
 )
 
 call :draw_progress %INDEX% %COUNT% 1 %FILESTEPS% "%NAME%" "FFmpeg - %NAME%"
-"%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "%VF%" "%TMPFILE%" >nul 2>&1
+if defined ENCODER (
+    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "%VF%" %ENCODER% -pix_fmt %PIXELFORMAT% "%OUTTMP%"
+) else (
+    "%FFMPEG%" -y -loglevel error -i "%INFILE%" -frames:v 1 -vf "%VF%" "%TMPFILE%" >nul 2>&1
+)
 if errorlevel 1 (
     del "%TMPFILE%" >nul 2>&1
     del "%OUTTMP%" >nul 2>&1
     del "%LEFTPNG%" >nul 2>&1
     del "%RIGHTPNG%" >nul 2>&1
     del "%OUTPNG%" >nul 2>&1
-    exit /b
+    exit /b 1
 )
 
+if defined ENCODER goto save_output
 call :draw_progress %INDEX% %COUNT% 2 %FILESTEPS% "%NAME%" "JPEG - %NAME%"
 "%CJPEG%" -quality %QUALITY% -sample 1x1 -optimize "%TMPFILE%" > "%OUTTMP%" 2>nul
 if errorlevel 1 (
@@ -568,18 +615,20 @@ if errorlevel 1 (
     del "%LEFTPNG%" >nul 2>&1
     del "%RIGHTPNG%" >nul 2>&1
     del "%OUTPNG%" >nul 2>&1
-    exit /b
+    exit /b 1
 )
 
+:save_output
 call :draw_progress %INDEX% %COUNT% 3 %FILESTEPS% "%NAME%" "Saving (EXIF) - %NAME%"
 if exist "%EXIFTOOL%" (
     "%EXIFTOOL%" -overwrite_original -TagsFromFile "%INFILE%" --Preview:all "%OUTTMP%" >nul 2>&1
 )
 
 move /Y "%OUTTMP%" "%OUTFILE%" >nul
+if errorlevel 1 exit /b 1
 del "%TMPFILE%" >nul 2>&1
 del "%LEFTPNG%" >nul 2>&1
 del "%RIGHTPNG%" >nul 2>&1
 del "%OUTPNG%" >nul 2>&1
 
-exit /b
+exit /b 0

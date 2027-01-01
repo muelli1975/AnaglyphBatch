@@ -1,10 +1,12 @@
-# AnaglyphBatch 1.0
+# AnaglyphBatch 1.1
 
-[Downloads und SHA-256](https://github.com/muelli1975/AnaglyphBatch/releases/tag/1.0) · [English](README.md)
+[1.0 · Downloads und SHA-256](https://github.com/muelli1975/AnaglyphBatch/releases/tag/1.0) · [English](README.md)
 
 AnaglyphBatch erzeugt Anaglyphen aus Side-by-Side-Stereobildern mit einer Auswahl verschiedener Verfahren zur direkten Vergleichbarkeit. Mehrfachauswahl und Batch-Verarbeitung von Dateien und Ordnern werden unterstützt.
 
 [![AnaglyphBatch 1.0](docs/screenshots/AnaglyphBatch.png)](docs/screenshots/AnaglyphBatch.png)
+
+[Bedienhilfe](docs/portable/README_DE.md)
 
 ## Download
 
@@ -21,6 +23,7 @@ Die Release-ZIP ist vollständig portabel und enthält beide Sprachfassungen sow
 1. Bilder oder Ordner auf `AnaglyphBatch_DE.bat` ziehen.
 2. Ausgabegröße wählen.
 3. Ein oder mehrere Verfahren auswählen.
+4. Ausgabeformat wählen oder mit der Eingabetaste JPEG 90 übernehmen.
 
 Mehrfachauswahl ist möglich:
 
@@ -39,10 +42,12 @@ Für die englische Oberfläche `AnaglyphBatch_EN.bat` verwenden.
 
 Die Ergebnisse werden im Ordner `output` gespeichert. Ordnerstrukturen werden beibehalten, und die Dateinamen enthalten das verwendete Verfahren.
 
-Die Anaglyphen werden als finales Ausgabeformat betrachtet und deshalb effizient komprimiert in hoher Qualität gespeichert:
+1. JPEG 90 (4:4:4) – Standard
+2. JPEG 95 (4:4:4)
+3. PNG mit 16 Bit je Farbkanal
+4. TIFF mit 16 Bit je Farbkanal
 
-- JPEG Qualität 90
-- ohne Chroma-Subsampling (4:4:4)
+Verfahren 16 (CIELab) unterstützt nur JPEG. Enthält die Auswahl dieses Verfahren, fragt das Programm bei PNG oder TIFF vor dem ersten Bild erneut nach dem Format. Die gesamte Auswahl bleibt erhalten.
 
 ## Verfahren
 
