@@ -27,6 +27,8 @@ Für die englische Oberfläche `AnaglyphBatch_EN.bat` verwenden.
 
 ## Eingabe
 
+Bei Full-SBS-Fotos mit ungerader Breite entfällt nur die mittlere Pixelspalte. Beide Halbbilder bleiben gleich breit, die Außenkanten bleiben erhalten.
+
 - Side-by-Side Stereo, links/rechts
 - Unterstützte Formate: JPG, JPEG, PNG, TIFF, BMP, WEBP
 

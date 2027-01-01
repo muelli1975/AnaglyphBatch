@@ -502,24 +502,24 @@ if defined SUBDIR (
 )
 
 if "%MATRIXMODE%"=="linear" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition,zscale=transferin=linear:transfer=iec61966-2-1%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=trunc(iw/2):ih:0:0:exact=1,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=trunc(iw/2):ih:iw-ow:0:exact=1,zscale=transferin=iec61966-2-1:transfer=linear,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition,zscale=transferin=linear:transfer=iec61966-2-1%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="rendepth" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=trunc(iw/2):ih:0:0:exact=1,colorchannelmixer=%MATRIX_LEFT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[left]; [r]crop=trunc(iw/2):ih:iw-ow:0:exact=1,colorchannelmixer=%MATRIX_RIGHT%,lutrgb=r='clip(val,0,maxval)':g='clip(val,0,maxval)':b='clip(val,0,maxval)'[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="srgb" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=trunc(iw/2):ih:0:0:exact=1,colorchannelmixer=%MATRIX_LEFT%[left]; [r]crop=trunc(iw/2):ih:iw-ow:0:exact=1,colorchannelmixer=%MATRIX_RIGHT%[right]; [left][right]blend=all_mode=addition%POSTFIX%%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="iaian7" (
-    set "VF=format=gbrp16,split[l][r]; [l]crop=iw/2:ih:0:0,colorchannelmixer=0.4:0.3:0.3:0:0:0:0:0:0:0:0:0,lutrgb=r='gammaval(0.87)':g='gammaval(0.87)':b='gammaval(0.87)'[left]; [r]crop=iw/2:ih:iw/2:0,colorchannelmixer=0:0:0:0:0.1:0.9:0:0:0.1:0:0.9:0,lutrgb=r='gammaval(1.176)':g='gammaval(1.176)':b='gammaval(1.176)'[right]; [left][right]blend=all_mode=addition,colorchannelmixer=1.16:-0.08:-0.08:0:-0.02:1.04:-0.02:0:-0.02:-0.02:1.04:0%SCALEPART%,format=%PIXELFORMAT%"
+    set "VF=format=gbrp16,split[l][r]; [l]crop=trunc(iw/2):ih:0:0:exact=1,colorchannelmixer=0.4:0.3:0.3:0:0:0:0:0:0:0:0:0,lutrgb=r='gammaval(0.87)':g='gammaval(0.87)':b='gammaval(0.87)'[left]; [r]crop=trunc(iw/2):ih:iw-ow:0:exact=1,colorchannelmixer=0:0:0:0:0.1:0.9:0:0:0.1:0:0.9:0,lutrgb=r='gammaval(1.176)':g='gammaval(1.176)':b='gammaval(1.176)'[right]; [left][right]blend=all_mode=addition,colorchannelmixer=1.16:-0.08:-0.08:0:-0.02:1.04:-0.02:0:-0.02:-0.02:1.04:0%SCALEPART%,format=%PIXELFORMAT%"
 )
 
 if "%MATRIXMODE%"=="cielab" (
-    set "SPLITFILTER_L=crop=iw/2:ih:0:0"
-    set "SPLITFILTER_R=crop=iw/2:ih:iw/2:0"
+    set "SPLITFILTER_L=crop=trunc(iw/2):ih:0:0:exact=1"
+    set "SPLITFILTER_R=crop=trunc(iw/2):ih:iw-ow:0:exact=1"
 
     if "%SIZECHOICE%"=="2" (
         set "SPLITFILTER_L=!SPLITFILTER_L!,scale=1920:1080:force_original_aspect_ratio=decrease:flags=lanczos+accurate_rnd+full_chroma_int"

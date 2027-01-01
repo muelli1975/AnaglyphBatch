@@ -14,7 +14,7 @@ import tifffile
 def check_standard(root):
     path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.11.md'
     data = path.read_bytes().replace(b'\r\n', b'\n')
-    assert sha256(data).hexdigest() == '1c52e4458b2233248417bc5f0deb50eb2ec61fba889b06a8e04e1b3319d62def'
+    assert sha256(data).hexdigest() == 'd96f738f343a8c36445b01b2b29385d3ef0c9af085ccea8c0996d2a7a7ff7ff6'
     assert list(path.parent.glob('Gestaltungs-und-Bedienstandard_*.md')) == [path]
     assert not (root / 'DESIGN_STANDARD_STEREOTOOLS.txt').exists()
     assert path.relative_to(root).as_posix() in (root / 'AGENTS.md').read_text(encoding='utf-8')
@@ -79,7 +79,7 @@ def check_precision(root, inputs):
                 for channel in range(3):
                     assert np.unique(pixels[:, :, channel]).size == 65536
                 icc = subprocess.check_output([tools / 'exiftool.exe', '-b', '-ICC_Profile', p])
-                print('ICC roundtrip', ext, len(icc), icc == profile, flush=True)
+                assert icc == profile, f'ICC profile changed in {ext}'
             else:
                 # The mixer rounds each coefficient contribution separately.
                 np.testing.assert_allclose(pixels, reference[method], atol=1.51, rtol=0)
@@ -91,12 +91,22 @@ def check_precision(root, inputs):
         odd = np.zeros((8, width, 3), dtype=np.uint16)
         odd[:, :view, 0] = 10000
         odd[:, view + 1:, 1:] = 40000
+        odd[:, 0, 0] = 10001
+        odd[:, -1, 1:] = 40001
         src = inputs / f'odd{width}.tif'
         tifffile.imwrite(src, odd, photometric='rgb')
         run(root, 'EN', src, '1\n10\n3')
         result, = outputs(root, 'png', 1)
         data = decoded(ffmpeg, result).reshape(8, -1, 3)
-        print('Odd SBS', width, 'output', data.shape, 'first column', data[0, 0], flush=True)
+        assert data.shape == (8, view, 3)
+        expected = np.dstack((odd[:, :view, 0], odd[:, -view:, 1:]))
+        np.testing.assert_array_equal(data, expected)
+        run(root, 'DE', src, '1\n10,16\n1')
+        for jpeg in outputs(root, 'jpg', 2):
+            with Image.open(jpeg) as image:
+                assert image.size == (view, 8), (jpeg.name, image.size)
+            jpeg.unlink()
+        print('Full-SBS', width, 'to', view, 'outer columns retained.', flush=True)
         result.unlink()
 
 

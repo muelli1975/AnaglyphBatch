@@ -27,6 +27,8 @@ Use `AnaglyphBatch_DE.bat` for the German interface.
 
 ## Input
 
+For Full-SBS photos with an odd width, only the center column is omitted. Both views keep their outer edges and have equal widths.
+
 - Side-by-side stereo, left/right
 - Supported formats: JPG, JPEG, PNG, TIFF, BMP, WEBP
 
