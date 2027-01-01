@@ -12,9 +12,9 @@ import tifffile
 
 
 def check_standard(root):
-    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.11.md'
+    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.12.md'
     data = path.read_bytes().replace(b'\r\n', b'\n')
-    assert sha256(data).hexdigest() == 'd96f738f343a8c36445b01b2b29385d3ef0c9af085ccea8c0996d2a7a7ff7ff6'
+    assert sha256(data).hexdigest() == '68241b1ad71dac64c5241e1c2cf6c91008a0a91f9a2d6b52cc034151ff4643af'
     assert list(path.parent.glob('Gestaltungs-und-Bedienstandard_*.md')) == [path]
     assert not (root / 'DESIGN_STANDARD_STEREOTOOLS.txt').exists()
     assert path.relative_to(root).as_posix() in (root / 'AGENTS.md').read_text(encoding='utf-8')
