@@ -3,6 +3,7 @@ from hashlib import sha256
 from pathlib import Path
 import shutil
 import subprocess
+import sys
 import tempfile
 import zipfile
 
@@ -12,9 +13,9 @@ import tifffile
 
 
 def check_standard(root):
-    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.12.md'
+    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.13.md'
     data = path.read_bytes().replace(b'\r\n', b'\n')
-    assert sha256(data).hexdigest() == '68241b1ad71dac64c5241e1c2cf6c91008a0a91f9a2d6b52cc034151ff4643af'
+    assert sha256(data).hexdigest() == '39e8f47ffb68a3c8c3616d66f682716d13805562aba99f567f60fcf12b20d5b4'
     assert list(path.parent.glob('Gestaltungs-und-Bedienstandard_*.md')) == [path]
     assert not (root / 'DESIGN_STANDARD_STEREOTOOLS.txt').exists()
     assert path.relative_to(root).as_posix() in (root / 'AGENTS.md').read_text(encoding='utf-8')
@@ -172,6 +173,7 @@ if __name__ == '__main__':
     from sys import path
     path.insert(0, 'scripts')
     from package_windows import build
+    subprocess.run([sys.executable, 'tests/test_package_guard.py'], check=True)
     with tempfile.TemporaryDirectory() as tmp:
         temp = Path(tmp)
         old = temp / 'old'
@@ -192,7 +194,7 @@ if __name__ == '__main__':
         assert not (root / '.gitignore').exists()
         print('Standalone shortcut icon verified at all seven sizes.')
         assert not (root / 'output').exists()
-        print('Standard 0.11, both launchers, license and portable guides verified.')
+        print('Standard 0.13, both launchers, license and portable guides verified.')
         inputs = temp / 'input'
         inputs.mkdir()
         test(old, root, inputs)

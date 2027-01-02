@@ -40,4 +40,8 @@ def build(archive, target, reference=None):
         shutil.copy2(ROOT / f'docs/portable/README_{lang}.md', app)
     shutil.copy2(ROOT / 'LICENSE.txt', app)
     shutil.copy2(ROOT / 'assets/AnaglyphBatch.ico', app)
-    return Path(shutil.make_archive(str(target / 'AnaglyphBatch_1.1'), 'zip', target, app.name))
+    from package_guard import verify
+    verify(app, 'Windows_x64')
+    result = Path(shutil.make_archive(str(target / 'AnaglyphBatch_1.1'), 'zip', target, app.name))
+    verify(result, 'Windows_x64')
+    return result

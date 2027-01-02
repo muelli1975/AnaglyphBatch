@@ -1,6 +1,6 @@
 # Repository guidance
 
-Read [the common standard](docs/standards/Gestaltungs-und-Bedienstandard_0.12.md). Its rules for files, directories, testing, language, distribution and documentation apply. Exclude all graphical controls, dialogs and startup geometry. Keep both BAT entry points, matrix numbers and coefficients, output subdirectories and defaults. Preserve all supplied assets. Use only free, public standard runners for development tests. Do not publish without explicit authorization.
+Read [the common standard](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md). Its rules for files, directories, testing, language, distribution and documentation apply. Exclude all graphical controls, dialogs and startup geometry. Keep both BAT entry points, matrix numbers and coefficients, output subdirectories and defaults. Preserve all supplied assets. Use only free, public standard runners for development tests. Do not publish without explicit authorization.
 
 ## Branch policy
 
@@ -18,3 +18,7 @@ Review each item in both languages before publishing or updating a release. Keep
 Unless Christoph explicitly requests them, keep bundled script names, processing internals, CPU/GPU task allocation, logging, signing details, cosmetic changes and build or test reports in technical documentation. Keep practical requirements, limitations, necessary steps, required notices and warnings about changes to settings or possible data loss. Omit vague maintenance summaries and repeated explanations of the download table.
 
 Keep download links and checksums together in the download section. Verify any package source link against the build records for the published files, including after package replacements. Correct outdated links and remove duplicate references. When editing the wording alone, leave release files, checksums and tags unchanged.
+
+## Package contents
+
+Apply section “Paketinhalt und Bereinigung” of the pinned shared standard to every test build, update and release. Run the package checks on staging and on the finished archive. Review each new dependency, model and path with its consumer. Keep development tools, comparisons and backups outside the delivery. Do not refresh the allowlist automatically, remove user data or infer permission to publish from passing tests.
