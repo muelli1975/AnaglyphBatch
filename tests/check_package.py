@@ -13,9 +13,9 @@ import tifffile
 
 
 def check_standard(root):
-    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.14.md'
+    path = root / 'docs/standards/Gestaltungs-und-Bedienstandard_0.15.md'
     data = path.read_bytes().replace(b'\r\n', b'\n')
-    assert sha256(data).hexdigest() == '7fd53f427018143ef5b21c28267e4aebbf97e831a64ab9b858f4f59031f86785'
+    assert sha256(data).hexdigest() == 'b08f63e0a7b425ad8a01eaec53e39ea626b58d0348af13a25a3d1d16309f7199'
     assert list(path.parent.glob('Gestaltungs-und-Bedienstandard_*.md')) == [path]
     assert not (root / 'DESIGN_STANDARD_STEREOTOOLS.txt').exists()
     assert path.relative_to(root).as_posix() in (root / 'AGENTS.md').read_text(encoding='utf-8')
@@ -194,7 +194,7 @@ if __name__ == '__main__':
         assert not (root / '.gitignore').exists()
         print('Standalone shortcut icon verified at all seven sizes.')
         assert not (root / 'output').exists()
-        print('Standard 0.14, both launchers, license and portable guides verified.')
+        print('Standard 0.15, both launchers, license and portable guides verified.')
         inputs = temp / 'input'
         inputs.mkdir()
         test(old, root, inputs)
