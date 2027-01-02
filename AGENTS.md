@@ -1,6 +1,6 @@
 # Repository guidance
 
-Read [the common standard](docs/standards/Gestaltungs-und-Bedienstandard_0.13.md). Its rules for files, directories, testing, language, distribution and documentation apply. Exclude all graphical controls, dialogs and startup geometry. Keep both BAT entry points, matrix numbers and coefficients, output subdirectories and defaults. Preserve all supplied assets. Use only free, public standard runners for development tests. Do not publish without explicit authorization.
+Read [the common standard](docs/standards/Gestaltungs-und-Bedienstandard_0.14.md). Its rules for files, directories, testing, language, distribution and documentation apply. Exclude all graphical controls, dialogs and startup geometry. Keep both BAT entry points, matrix numbers and coefficients, output subdirectories and defaults. Preserve all supplied assets. Use only free, public standard runners for development tests. Do not publish without explicit authorization.
 
 ## Branch policy
 
